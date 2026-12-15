@@ -3,6 +3,7 @@
 Pàgina per repartir el sou entre comptes, prorratejar les despeses anuals, seguir els préstecs de familiars i veure el total estalviat.
 
 - `index.html`: tota la pàgina (HTML, CSS i JavaScript, sense dependències).
+- `manifest.webmanifest` i `icons/`: nom i icona quan es desa la pàgina a la pantalla d'inici del mòbil. Les icones es generen amb `python3 eines/icona.py icons` (el cercle verd del favicon) i es serveixen sense contrasenya.
 - `server.py`: servidor petit en Python, només amb la biblioteca estàndard. Serveix la pàgina, demana usuari i contrasenya (HTTP Basic Auth) i desa l'estat a `$DATA_DIR/state.json`.
 
 ## Provar-la en local

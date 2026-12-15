@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Els diners de casa</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%234ade80'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Diners">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -23,6 +26,7 @@
 --bad:light-dark(#c0392b,#ff8b7d);--ok:light-dark(#1e7b4f,#6fd3a0);
 --c-hipoteca:light-dark(#1d2bd8,#7f8cff);--c-anuals:light-dark(#c98a12,#f2b648);--c-oci:light-dark(#d4553a,#ff8a70);
 --c-emergencia:light-dark(#0f8a8a,#4fd1d1);--c-inversio:light-dark(#2f8f3e,#6fd07c);--c-altres:light-dark(#7a7886,#a9a7b6);--c-subs:light-dark(#8a4fb8,#c39aea);--c-deute:light-dark(#b5487a,#f08bb8);--c-deute2:light-dark(#a0522d,#e3a07c);--c-free:light-dark(#c9c8d2,#4d4d4d);--grid:light-dark(#ececf1,#262626)}
+:root{--p-blau:light-dark(#1d2bd8,#7f8cff);--p-cel:light-dark(#0b7bc4,#5cb8f2);--p-turquesa:light-dark(#0f8a8a,#4fd1d1);--p-verd:light-dark(#2f8f3e,#6fd07c);--p-ambre:light-dark(#c98a12,#f2b648);--p-taronja:light-dark(#d4553a,#ff8a70);--p-vermell:light-dark(#c0392b,#ff7a6b);--p-rosa:light-dark(#b5487a,#f08bb8);--p-lila:light-dark(#8a4fb8,#c39aea);--p-marro:light-dark(#a0522d,#e3a07c);--p-gris:light-dark(#7a7886,#a9a7b6)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -38,6 +42,14 @@ h1{font-size:clamp(26px,3.6vw,32px)}h2{font-size:22px;font-weight:650;letter-spa
 .lead{color:var(--mut);margin:6px 0 0}
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .status{font-size:13px;color:var(--mut)}
+/* Colour picker of an account: round swatches, the chosen one with a ring */
+.sw{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.sw legend{font-size:14px;color:var(--mut);padding:0;margin-bottom:6px}
+.sw label{position:relative;display:block}
+.sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.sw span{display:block;width:32px;height:32px;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line)}
+.sw input:checked+span{box-shadow:0 0 0 2px var(--ink)}
+.sw input:focus-visible+span{outline:2px solid var(--acc);outline-offset:3px}
 /* New version notice (top) and version line (bottom) */
 .upd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 22px;padding:10px 14px;border:1px solid var(--acc);border-radius:12px;background:color-mix(in srgb,var(--acc) 8%,var(--bg));font-size:14px}
 .upd .t{flex:1 1 260px}
@@ -210,6 +222,7 @@ button.ic.ok{color:var(--ok)}
 .yn legend{font-size:14px;color:var(--ink);padding:0 4px}
 .warn{color:light-dark(#9a5b00,#f2b648);font-weight:500}
 .item .am small{font-weight:400;color:var(--mut);font-size:13px}
+.item .am small.blk{display:block;text-align:right;line-height:1.3}
 .fc .v{font-size:clamp(28px,3.6vw,34px);font-weight:650;letter-spacing:-.025em;line-height:1.1}
 .fc p{margin:0;font-size:15px}
 .fcdate{display:inline-flex;align-items:center;gap:8px}
@@ -301,6 +314,9 @@ section{scroll-margin-top:64px}section.first{margin-top:8px}
 {
 const KINDS={hipoteca:'Hipoteca',anuals:'Despeses anuals',oci:'Oci',emergencia:"Fons d'emergència",inversio:'Fons indexats',altres:'Altres'};
 const NOM='nomina';
+// Colours an account can have; '' = the colour of its type
+const PAL={blau:'Blau',cel:'Cel',turquesa:'Turquesa',verd:'Verd',ambre:'Ambre',taronja:'Taronja',vermell:'Vermell',rosa:'Rosa',lila:'Lila',marro:'Marró',gris:'Gris'};
+const accCol=a=>PAL[a.color]?`var(--p-${a.color})`:`var(--c-${a.kind})`;
 const MES=['Gener','Febrer','Març','Abril','Maig','Juny','Juliol','Agost','Setembre','Octubre','Novembre','Desembre'];
 const alMes=m=>(/^[aeiou]/i.test(MES[m-1])?"a l'":'al ')+MES[m-1].toLowerCase();
 const fmt=new Intl.NumberFormat('ca-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0});
@@ -311,11 +327,7 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 const app=document.getElementById('app'),statusEl=document.getElementById('status');
 let S=null,ref=null,local=false,saving=false,pending=false,timer=null,bkOpen=false,fcOpen=false,editName=null;
 
-function blank(){return{salary:0,accounts:[
- {id:'anuals',kind:'anuals',name:'Despeses anuals',monthly:0,balance:0},
- {id:'oci',kind:'oci',name:'Oci',monthly:0,balance:0},
- {id:'emergencia',kind:'emergencia',name:"Fons d'emergència",monthly:0,balance:0},
- {id:'inversio',kind:'inversio',name:'Fons indexats',monthly:0,balance:0}],
+function blank(){return{salary:0,accounts:[],
  mortgage:{monthly:0,account:NOM},subs:[],annual:[],debts:[],other:[],extras:[],forecast:{date:''},emergency:{targetMonths:6,living:0},history:[],sort:{subs:'',annual:'',other:''},updated:null}}
 
 // The mortgage used to be an account: its monthly amount becomes the mortgage payment
@@ -327,7 +339,7 @@ function normMortgage(d,accs){
  if(mortgage.account!==NOM&&!accounts.some(a=>a.id===mortgage.account))mortgage.account=NOM;
  return{mortgage,accounts}}
 function norm(d){const b=blank();d=d&&typeof d==='object'?d:{};
- const hm=normMortgage(d,Array.isArray(d.accounts)&&d.accounts.length?d.accounts.map(a=>({id:String(a.id||uid()),kind:KINDS[a.kind]?a.kind:'altres',name:String(a.name||KINDS[a.kind]||'Compte'),monthly:num(a.monthly),balance:num(a.balance)})):b.accounts);
+ const hm=normMortgage(d,Array.isArray(d.accounts)?d.accounts.map(a=>({id:String(a.id||uid()),kind:KINDS[a.kind]?a.kind:'altres',name:String(a.name||KINDS[a.kind]||'Compte'),monthly:num(a.monthly),balance:num(a.balance),color:PAL[a.color]?a.color:''})):b.accounts);
  const o={salary:num(d.salary),accounts:hm.accounts,mortgage:hm.mortgage,
  subs:Array.isArray(d.subs)?d.subs.map(s=>({id:String(s.id||uid()),name:String(s.name||''),amount:num(s.amount),freq:s.freq==='anual'?'anual':'mensual',account:String(s.account||''),month:Math.min(12,Math.max(1,num(s.month)||1))})):[],
  annual:Array.isArray(d.annual)?d.annual.map(a=>({id:String(a.id||uid()),name:String(a.name||''),amount:num(a.amount),month:Math.min(12,Math.max(1,num(a.month)||1))})):[],
@@ -354,8 +366,9 @@ function isEmpty(){return!S.salary&&!S.mortgage.monthly&&!S.accounts.some(a=>a.m
 // Example data. Dates are relative to today, so the loans never look finished.
 function sample(){
  const t=today0(),iso=d=>d.toLocaleDateString('sv-SE'),ago=n=>iso(new Date(t.getFullYear(),t.getMonth()-n,12)),ahead=n=>iso(new Date(t.getFullYear(),t.getMonth()+n,5));
- const b=blank(),bal={anuals:[160,900],oci:[250,320],emergencia:[300,9500],inversio:[250,6400]};
- b.accounts.forEach(a=>{[a.monthly,a.balance]=bal[a.kind]});
+ const b=blank();
+ b.accounts=[['anuals','Despeses anuals',160,900],['oci','Oci',250,320],['emergencia',"Fons d'emergència",300,9500],['inversio','Fons indexats',250,6400]]
+  .map(([kind,name,monthly,balance])=>({id:kind,kind,name,monthly,balance,color:''}));
  b.salary=2600;
  b.mortgage={monthly:650,account:NOM};
  b.subs=[['Fibra i mòbils',45,'mensual',NOM],['Gimnàs',39,'mensual',NOM],['Netflix',13.99,'mensual','oci'],['Spotify',10.99,'mensual','oci'],['Amazon Prime',49.9,'anual','',3]]
@@ -467,28 +480,26 @@ function draw(){
  // The note stays until the first change made by hand (change() clears S.example)
  document.getElementById('exnote').hidden=!S.example;
  const emTxt=c.emMonths==null?'—':c.emMonths.toLocaleString('ca-ES',{maximumFractionDigits:1})+' mesos';
- app.innerHTML=`${isEmpty()?`<div class="buit"><p>Encara no hi ha cap número. Pots començar posant el sou a "El mes", o omplir-ho amb dades d'exemple per veure com queda tot.</p><button type="button" class="pri" id="fillEx">Omple amb dades d'exemple</button></div>`:''}
+ app.innerHTML=`${isEmpty()?`<div class="buit"><p>Encara no hi ha cap número. Pots començar posant el sou al compte nòmina, a "Comptes", o omplir-ho amb dades d'exemple per veure com queda tot.</p><button type="button" class="pri" id="fillEx">Omple amb dades d'exemple</button></div>`:''}
  <nav class="nav" aria-label="Seccions">${NAV.map(([id,n])=>`<a href="#${id}">${n}</a>`).join('')}</nav>
 
  <section id="resum" class="first"><h2 class="vh">Resum</h2>
  <div class="kpis">
   <button type="button" class="kpi kpi-btn" id="savedBtn" aria-haspopup="dialog"><div class="l">Total estalviat</div><div class="v">${eur(c.saved)}</div><div class="s">Entre tots els comptes</div><div class="more">Veure el desglossament ›</div></button>
   <div class="kpi"><div class="l">Estalvies cada mes</div><div class="v">${eur(c.saveM)}</div><div class="s">${Math.round(c.rate*100)}% del sou</div></div>
-  <div class="kpi"><div class="l">Fons d'emergència</div><div class="v">${emTxt}</div><div class="s">${c.emMonths==null?'Falta saber el cost d\'un mes':`coberts, de ${S.emergency.targetMonths} d'objectiu`}</div></div>
+  <div class="kpi"><div class="l">Fons d'emergència</div><div class="v">${emTxt}</div><div class="s">${!c.emAcc?'No en teniu cap compte':c.emMonths==null?'Falta saber el cost d\'un mes':`coberts, de ${S.emergency.targetMonths} d'objectiu`}</div></div>
   <div class="kpi"><div class="l">${c.free<0?'Et falten al compte nòmina':'Queda al compte nòmina'}</div><div class="v ${c.free<0?'bad':''}">${eur(Math.abs(c.free))}</div><div class="s">${c.free<0?'Surt més del que cobres':'Cada mes, després de tot'}</div></div>
  </div>
  ${fcBlock(c)}
  </section>
 
- <section id="saldos"><div class="sh2"><div><h2>Saldos</h2><p class="lead">${S.updated?'Actualitzats el '+esc(new Date(S.updated).toLocaleDateString('ca-ES'))+'.':'Encara no els has actualitzat.'}</p>${S.history.length<2?`<p class="hint">${S.history.length?'A partir de la propera actualització hi veuràs com evoluciona el total.':'Cada cop que els actualitzis es guardarà el total, per veure com evoluciona.'}</p>`:''}</div><button type="button" class="pri" id="updBal">Actualitza saldos</button></div>
+ <section id="comptes"><div class="sh2"><div><h2>Comptes</h2><p class="lead">El que hi tens i el que hi passes cada mes des de la nòmina. ${S.updated?'Saldos actualitzats el '+esc(new Date(S.updated).toLocaleDateString('ca-ES'))+'.':'Encara no has actualitzat els saldos.'}</p>${S.history.length<2?`<p class="hint">${S.history.length?'A partir de la propera actualització hi veuràs com evoluciona el total.':'Cada cop que els actualitzis es guardarà el total, per veure com evoluciona.'}</p>`:''}</div><button type="button" class="pri" id="updBal">Actualitza saldos</button></div>
  <div class="charts sal${S.history.length<2?' sol':''}">${chartDonut()}${chartHist()}</div>
- <ul class="items">${acc.map(a=>accItem(a,c)).join('')}</ul>
+ <ul class="items">${nomItem(c)}${acc.map(a=>accItem(a,c)).join('')}</ul>
  <div class="adds"><button id="addAcc">+ Afegir compte</button></div></section>
 
- <section id="mes"><h2>El mes</h2><p class="lead">On va el sou: primer surten les despeses fixes de la nòmina, després el que traspasses a cada compte, i la resta es queda a la nòmina.</p>
- ${chartFlow(c)}
- <h3 class="sub3">Sou i traspassos</h3>
- <ul class="items">${salItem()}${acc.map(a=>traItem(a,c)).join('')}</ul></section>
+ <section id="mes"><h2>El mes</h2><p class="lead">On va el sou: primer surten les despeses fixes de la nòmina, després el que traspasses a cada compte, i la resta es queda a la nòmina. El sou i els traspassos es canvien a cada compte, a dalt.</p>
+ ${chartFlow(c)}</section>
 
  <section id="despeses"><h2>Despeses</h2><p class="lead">Tot el que surt, en un sol lloc.</p>
  <div class="tabs" role="tablist">${TABS.map(([id,n])=>`<button type="button" role="tab" data-tab="${id}" aria-selected="${tabD===id}">${n}</button>`).join('')}</div>
@@ -502,8 +513,8 @@ function draw(){
  <p class="lead">Cada paga amb el seu mes (la de desembre és desembre, encara que entri el 28 de novembre). Van al fons d'emergència. Una paga es compta a la previsió <b>fins que la marqueu com a cobrada</b>; així mai no es compta dues vegades. Quan actualitzeu els saldos, la pàgina us preguntarà per les pagues d'aquest mes i del que ve.</p>
  ${S.extras.length?`<ul class="items">${[...S.extras].sort((a,b)=>a.month-b.month).map(extItem).join('')}</ul>`:'<p class="none">Encara no n\'hi ha cap.</p>'}
  <div class="adds"><button id="addExt">+ Afegir paga extra</button></div>
- <h3 class="sub3">Fons d'emergència</h3>
- ${emBlock(c)}
+ ${c.emAcc?`<h3 class="sub3">Fons d'emergència</h3>
+ ${emBlock(c)}`:''}
  </section>
 
  <details class="bk" id="bk"${bkOpen?' open':''}><summary>Còpia de seguretat</summary><div class="in"><p class="lead" style="margin-top:0">Descarrega les dades en un fitxer o enganxa'n unes de copiades per importar-les. Importar substitueix tot el que hi ha ara.</p>
@@ -512,24 +523,24 @@ function draw(){
  <div style="margin-top:8px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button class="pri" id="doImp">Importa</button><span id="impMsg" class="status"></span></div></div></details>`;
 }
 
-const NAV=[['resum','Resum'],['saldos','Saldos'],['mes','El mes'],['despeses','Despeses'],['calendari','Calendari']];
+const NAV=[['resum','Resum'],['comptes','Comptes'],['mes','El mes'],['despeses','Despeses'],['calendari','Calendari']];
 const TABS=[['mes','Cada mes'],['any','Cada any'],['deutes','Préstecs']];
 let tabD='mes';
 
 // ---------- Lines: each one opens a dialog to edit it ----------
 const line=(edit,dot,name,meta,am)=>`<li><button type="button" class="item" data-edit="${edit}"><span class="in"><span class="nm">${dot?`<i class="dot" style="background:${dot}"></i>`:''}${name}</span><span class="meta">${meta}</span></span><span class="am">${am}</span></button></li>`;
+// Each account: balance on the right, what you pass to it every month under it
 function accItem(a,c){
- const meta=(a.monthly>0?`+${eur(a.monthly)} cada mes`:'Sense aportació mensual')+(a.kind==='anuals'&&c.surplus>0?` · <span class="ok">en pots treure ${eur(c.surplus)}</span>`:'');
- return line(`acc:${esc(a.id)}`,`var(--c-${a.kind})`,esc(a.name),meta,eur(a.balance))}
-function salItem(){
- return line('sal:','var(--ink)','Sou','Entra al compte nòmina',`${eur(S.salary)}<small>/mes</small>`)}
-function traItem(a,c){
  const bits=[];
- if(a.kind==='anuals')bits.push(a.monthly<c.rec?`<span class="bad">mínim ${eur(c.rec)}: hi falten ${eur(c.rec-a.monthly)}</span>`:`mínim ${eur(c.rec)}`);
+ if(a.kind==='anuals')bits.push(a.monthly<c.rec?`<span class="bad">mínim ${eur(c.rec)}/mes: hi falten ${eur(c.rec-a.monthly)}</span>`:`mínim ${eur(c.rec)}/mes`);
+ if(a.kind==='anuals'&&c.surplus>0)bits.push(`<span class="ok">en pots treure ${eur(c.surplus)}</span>`);
  if(c.outBy[a.id])bits.push(`en surten ${eur(c.outBy[a.id])} de subscripcions`);
  if(c.hipBy[a.id])bits.push(`en surt la hipoteca (${eur(c.hipBy[a.id])})`);
  if(c.debtBy[a.id])bits.push(`en surten ${eur(c.debtBy[a.id])} de préstecs`);
- return line(`tra:${esc(a.id)}`,`var(--c-${a.kind})`,esc(a.name),bits.join(' · ')||'Traspàs des de la nòmina',`${eur(a.monthly)}<small>/mes</small>`)}
+ return line(`acc:${esc(a.id)}`,accCol(a),esc(a.name),bits.join(' · ')||KINDS[a.kind],`${eur(a.balance)}<small class="blk">${a.monthly>0?`+${eur(a.monthly)}/mes`:'sense traspàs'}</small>`)}
+// The payroll account: always there, the salary comes in and the rest goes out from here
+function nomItem(c){
+ return line('sal:','var(--ink)','Compte nòmina',`Hi entra el sou · ${c.free<0?`<span class="bad">hi falten ${eur(-c.free)} cada mes</span>`:`en queden ${eur(c.free)} cada mes després de tot`}`,`${eur(S.salary)}<small class="blk">de sou al mes</small>`)}
 function hipItem(){
  return line('hip:','var(--c-hipoteca)','Hipoteca',esc(accName(S.mortgage.account)),`${eur(S.mortgage.monthly)}<small>/mes</small>`)}
 
@@ -581,10 +592,10 @@ function chartDonut(){
  const acc=S.accounts,tot=acc.reduce((t,a)=>t+Math.max(0,a.balance),0);
  if(!(tot>0))return'';
  const R=50,C=2*Math.PI*R,pos=acc.filter(a=>a.balance>0).sort((a,b)=>b.balance-a.balance),gap=pos.length>1?2:0;let off=0;
- const segs=pos.map(a=>{const len=a.balance/tot*C;const seg=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--c-${a.kind})" stroke-width="16" stroke-dasharray="${Math.max(0,len-gap)} ${C}" stroke-dashoffset="${-off}" data-tip="${tesc(a.name)}: ${eur(a.balance)} (${pctf(a.balance/tot)})"/>`;off+=len;return seg}).join('');
+ const segs=pos.map(a=>{const len=a.balance/tot*C;const seg=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="${accCol(a)}" stroke-width="16" stroke-dasharray="${Math.max(0,len-gap)} ${C}" stroke-dashoffset="${-off}" data-tip="${tesc(a.name)}: ${eur(a.balance)} (${pctf(a.balance/tot)})"/>`;off+=len;return seg}).join('');
  return`<div class="chart"><h3>On són els diners</h3><p class="sub">Saldo de cada compte</p>
  <div class="donut"><div class="ring"><svg viewBox="0 0 120 120" role="img" aria-label="Saldo per compte">${segs}</svg><div class="mid"><b>${eur(tot)}</b><span>en total</span></div></div>
- <ul class="lg">${pos.map(a=>`<li><i class="dot" style="background:var(--c-${a.kind})"></i><span class="n">${esc(a.name)}</span><span class="e">${eur(a.balance)}</span><span class="p">${pctf(a.balance/tot)}</span></li>`).join('')}</ul></div></div>`}
+ <ul class="lg">${pos.map(a=>`<li><i class="dot" style="background:${accCol(a)}"></i><span class="n">${esc(a.name)}</span><span class="e">${eur(a.balance)}</span><span class="p">${pctf(a.balance/tot)}</span></li>`).join('')}</ul></div></div>`}
 // How the total has really grown: one point each time the balances are updated
 function chartHist(){
  const h=[...S.history].sort((a,b)=>a.d.localeCompare(b.d));
@@ -605,7 +616,7 @@ function chartFlow(c){
  if(c.nomHip>0)outs.push({n:'Hipoteca',v:c.nomHip,col:'var(--c-hipoteca)',g:'Despesa fixa'});
  if(c.nomSubs>0)outs.push({n:'Subscripcions',v:c.nomSubs,col:'var(--c-subs)',g:'Despesa fixa'});
  if(c.nomDebts>0)outs.push({n:'Préstecs de familiars',v:c.nomDebts,col:'var(--c-deute)',g:'Despesa fixa'});
- S.accounts.filter(a=>a.monthly>0).forEach(a=>outs.push({n:a.name,v:a.monthly,col:`var(--c-${a.kind})`,g:'Traspàs'}));
+ S.accounts.filter(a=>a.monthly>0).forEach(a=>outs.push({n:a.name,v:a.monthly,col:accCol(a),g:'Traspàs'}));
  const totOut=outs.reduce((t,o)=>t+o.v,0),lo=Math.min(0,S.salary-totOut),hi=S.salary,W=v=>v/(hi-lo)*100,L=v=>(v-lo)/(hi-lo)*100;
  let run=S.salary;
  const rows=[{n:'Sou',l:L(0),w:W(S.salary),col:'var(--ink)',v:`+${eur(S.salary)}`,tip:`Sou: ${eur(S.salary)}`}];
@@ -703,10 +714,19 @@ function openForm(kind,id){
  const c=calc(),a=id?S.accounts.find(x=>x.id===id):null;
  let h='';
  if(kind==='hip')h=dlgBody('Hipoteca',fv('Quota cada mes',mon('amount',S.mortgage.monthly))+fv('Es cobra del compte',`<select name="account">${accOptions(S.mortgage.account)}</select>`));
- else if(kind==='sal')h=dlgBody('Sou',fv('Cobro cada mes',mon('amount',S.salary))+`<p class="mut small" style="margin:0">Entra al compte nòmina i d'allà es traspassa a cada compte.</p>`);
+ else if(kind==='sal')h=dlgBody('Compte nòmina',fv('Cobro cada mes',mon('amount',S.salary))+`<p class="mut small" style="margin:0">Entra al compte nòmina i d'allà es traspassa a cada compte.</p>`);
  else if(kind==='tra'&&a)h=dlgBody(esc(a.name),fv('Hi passo cada mes',mon('amount',a.monthly))+(a.kind==='anuals'?`<p class="mut small" style="margin:0">Mínim recomanat: <b>${eur(c.rec)}</b> al mes, perquè hi hagi prou diners per a cada cobrament amb el saldo que hi tens ara.</p>`:''));
- else if(kind==='acc')h=dlgBody(a?esc(a.name):'Nou compte',fv('Nom',`<input name="name" value="${esc(a?a.name:'')}" placeholder="Ex.: Viatges" autocomplete="off">`)+fv('Saldo actual',mon('balance',a?a.balance:0))+(a?'':fv('Hi passo cada mes',mon('amount',0))),a&&a.kind==='altres');
- else if(kind==='bal')h=dlgBody('Actualitza saldos',S.accounts.map(x=>fv(`<i class="dot" style="background:var(--c-${x.kind})"></i> ${esc(x.name)}`,`<span class="money"><input name="b_${esc(x.id)}" type="number" inputmode="decimal" step="0.01" value="${x.balance||''}" placeholder="0"></span>`)).join('')+(()=>{const open=S.extras.filter(x=>payState(x).st==='open');
+ else if(kind==='acc'){
+  // Only one annual-expenses account and one emergency fund make sense
+  const kinds=Object.keys(KINDS).filter(k=>k!=='hipoteca'),cur=a?a.kind:'altres',taken=k=>(k==='anuals'||k==='emergencia')&&S.accounts.some(x=>x.kind===k&&x!==a);
+  const col=a?a.color:'',sw=(v,bg,lbl)=>`<label title="${lbl}"><input type="radio" name="color" value="${v}"${v===col?' checked':''} aria-label="${lbl}"><span style="background:${bg}"></span></label>`;
+  h=dlgBody(a?esc(a.name):'Nou compte',fv('Nom',`<input name="name" value="${esc(a?a.name:'')}" placeholder="Ex.: Viatges" autocomplete="off">`)
+   +fv('Tipus',`<select name="kind">${kinds.map(k=>`<option value="${k}"${k===cur?' selected':''}${taken(k)?' disabled':''}>${KINDS[k]}${taken(k)?' (ja n\'hi ha un)':''}</option>`).join('')}</select>`)
+   +`<p class="mut small" style="margin:-6px 0 0">El tipus diu com es compta: del de despeses anuals en surten les despeses anuals, i el fons d'emergència i els fons indexats compten com a estalvi de cada mes.</p>`
+   +`<fieldset class="sw"><legend>Color</legend>${sw('','var(--c-'+cur+')','El del tipus')}${Object.entries(PAL).map(([k,n])=>sw(k,`var(--p-${k})`,n)).join('')}</fieldset>`
+   +fv('Saldo actual',mon('balance',a?a.balance:0))+fv('Hi passo cada mes des de la nòmina',mon('amount',a?a.monthly:0))
+   +(a&&a.kind==='anuals'?`<p class="mut small" style="margin:-6px 0 0">Mínim recomanat: <b>${eur(c.rec)}</b> al mes, perquè hi hagi prou diners per a cada cobrament amb el saldo que hi tens ara.</p>`:''),!!a)}
+ else if(kind==='bal')h=dlgBody('Actualitza saldos',S.accounts.map(x=>fv(`<i class="dot" style="background:${accCol(x)}"></i> ${esc(x.name)}`,`<span class="money"><input name="b_${esc(x.id)}" type="number" inputmode="decimal" step="0.01" value="${x.balance||''}" placeholder="0"></span>`)).join('')+(()=>{const open=S.extras.filter(x=>payState(x).st==='open');
   return open.length?`<div class="fv"><span>Pagues extra d'aquest mes i del que ve: ja són als saldos que heu posat?</span>${open.map(x=>`<fieldset class="yn"><legend>${esc(x.name||'Paga extra')} (${ymTxt(payYM(x))}) · ${eur(x.amount)}</legend><label class="chk"><input type="radio" name="inc_${esc(x.id)}" value="si" required><span>Sí, ja la tenim</span></label><label class="chk"><input type="radio" name="inc_${esc(x.id)}" value="no" required><span>Encara no</span></label></fieldset>`).join('')}</div>`:''})()+`<p class="mut small" style="margin:0">En desar es guarda el total d'avui al gràfic "Com ha anat".</p>`);
  else if(kind==='em')h=dlgBody("Fons d'emergència",fv('Objectiu (mesos)',`<input name="target" type="number" inputmode="decimal" value="${S.emergency.targetMonths||''}" placeholder="6">`)+fv('Altres despeses de viure cada mes',mon('living',S.emergency.living))+`<p class="mut small" style="margin:0">El mínim fix (${eur(c.minM)}: hipoteca, subscripcions, anuals, préstecs...) ja es calcula sol. Aquí hi va el que no és fix: menjar, llum, gasolina...</p>`);
  else return false;
@@ -718,8 +738,9 @@ function saveForm(f){
  if(k==='hip'){S.mortgage.monthly=num(f.amount.value);S.mortgage.account=f.account.value}
  else if(k==='sal')S.salary=num(f.amount.value);
  else if(k==='tra'&&a)a.monthly=num(f.amount.value);
- else if(k==='acc'){if(a){a.name=f.name.value.trim()||a.name;if(num(f.balance.value)!==a.balance){a.balance=num(f.balance.value);S.updated=new Date().toISOString()}}
-  else S.accounts.push({id:uid(),kind:'altres',name:f.name.value.trim()||'Nou compte',monthly:num(f.amount.value),balance:num(f.balance.value)})}
+ else if(k==='acc'){const kind=KINDS[f.kind.value]?f.kind.value:'altres',color=PAL[f.color.value]?f.color.value:'';
+  if(a){a.name=f.name.value.trim()||a.name;a.kind=kind;a.color=color;a.monthly=num(f.amount.value);if(num(f.balance.value)!==a.balance){a.balance=num(f.balance.value);S.updated=new Date().toISOString()}}
+  else S.accounts.push({id:uid(),kind,color,name:f.name.value.trim()||'Nou compte',monthly:num(f.amount.value),balance:num(f.balance.value)})}
  else if(k==='bal'){S.accounts.forEach(x=>{const el=f['b_'+x.id];if(el)x.balance=num(el.value)});
   S.extras.forEach(x=>{const el=f['inc_'+x.id];if(el&&el.value==='si')x.inc=payYM(x)});S.updated=new Date().toISOString();
   const d=new Date().toLocaleDateString('sv-SE'),t=S.accounts.reduce((s,x)=>s+x.balance,0);
@@ -769,7 +790,11 @@ edlg.addEventListener('submit',e=>{
 edlg.addEventListener('click',e=>{
  if(e.target===edlg||e.target.closest('[data-ecancel]')){edlg.close();return}
  if(e.target.closest('[data-edel]')&&editing){
-  if(editing.kind==='acc'){const a=S.accounts.find(q=>q.id===editing.id);if(a&&confirm(`Esborrar el compte ${a.name}?`)){S.accounts=S.accounts.filter(q=>q!==a);editing=null;edlg.close();change()}return}
+  if(editing.kind==='acc'){const a=S.accounts.find(q=>q.id===editing.id);
+   if(a&&confirm(`Esborrar el compte ${a.name}?${a.balance?` El saldo (${eur(a.balance)}) deixarà de comptar al total.`:''} El que en sortia (subscripcions, préstecs, hipoteca) passarà a sortir del compte nòmina.`)){
+    S.subs.forEach(x=>{if(x.account===a.id)x.account=NOM});S.debts.forEach(x=>{if(x.account===a.id)x.account=NOM});
+    S.other.forEach(x=>{if(x.account===a.id)x.account=''});if(S.mortgage.account===a.id)S.mortgage.account=NOM;
+    S.accounts=S.accounts.filter(q=>q!==a);editing=null;edlg.close();change()}return}
   const list=LIST[editing.kind],x=S[list].find(q=>q.id===editing.id);
   if(x&&confirm(`Esborrar ${x.name||'aquesta línia'}?`)){S[list]=S[list].filter(q=>q!==x);editing=null;edlg.close();change()}}
 });
@@ -900,12 +925,12 @@ function openSaved(){
  const c=calc(),acc=S.accounts,tot=c.saved;
  const sv=[...acc].sort((a,b)=>b.balance-a.balance);
  const pct=v=>tot>0?Math.round(v/tot*100)+'%':'—';
- const item=a=>`<li><i class="dot" style="background:var(--c-${a.kind})"></i><span class="nm">${esc(a.name)}</span><span class="am">${eur(a.balance)}</span>
+ const item=a=>`<li><i class="dot" style="background:${accCol(a)}"></i><span class="nm">${esc(a.name)}</span><span class="am">${eur(a.balance)}</span>
   <span class="sb"><span>${a.monthly>0?`+${eur(a.monthly)} cada mes`:'Sense aportació mensual'}</span><span>${pct(a.balance)} del total</span></span></li>`;
  dlg.innerHTML=`<div class="dh"><div><div class="l" id="savedTitle" style="font-size:14px;color:var(--mut)">Total estalviat</div><div class="v">${eur(tot)}</div></div>
   <button type="button" class="x" data-close aria-label="Tanca">✕</button></div>
  <div class="db">
-  ${tot>0?`<div class="bar" role="img" aria-label="Repartiment de l'estalvi">${sv.filter(a=>a.balance>0).map(a=>`<div title="${esc(a.name)}" style="width:${a.balance/tot*100}%;background:var(--c-${a.kind})"></div>`).join('')}</div>`:''}
+  ${tot>0?`<div class="bar" role="img" aria-label="Repartiment de l'estalvi">${sv.filter(a=>a.balance>0).map(a=>`<div title="${esc(a.name)}" style="width:${a.balance/tot*100}%;background:${accCol(a)}"></div>`).join('')}</div>`:''}
   <ul class="brk">${sv.map(item).join('')}</ul>
   ${S.updated?`<p class="status" style="margin:14px 0 0">Saldos actualitzats el ${esc(new Date(S.updated).toLocaleDateString('ca-ES'))}.</p>`:''}
  </div>`;

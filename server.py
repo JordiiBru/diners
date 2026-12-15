@@ -23,6 +23,15 @@ USER = os.environ.get("APP_USER", "").encode()
 PASSWORD = os.environ.get("APP_PASSWORD", "").encode()
 PORT = int(os.environ.get("PORT", "8080"))
 MAX_BODY = 512 * 1024
+# Icones i manifest: es serveixen sense usuari ni contrasenya, perquè el mòbil
+# els baixa sense credencials quan es desa la pàgina a la pantalla d'inici.
+PUBLIC = {
+    "/manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json"),
+    "/apple-touch-icon.png": ("icons/apple-touch-icon.png", "image/png"),
+    "/icons/apple-touch-icon.png": ("icons/apple-touch-icon.png", "image/png"),
+    "/icons/icon-192.png": ("icons/icon-192.png", "image/png"),
+    "/icons/icon-512.png": ("icons/icon-512.png", "image/png"),
+}
 # Versió d'aquesta imatge (la posa l'Action en construir-la) i d'on mirar si n'hi ha una de nova
 VERSION = os.environ.get("APP_VERSION", "dev")
 UPDATE_REPO = os.environ.get("UPDATE_REPO", "gerardag/diners")
@@ -125,9 +134,13 @@ class Handler(BaseHTTPRequestHandler):
         return False
 
     def do_GET(self):
+        path = self.path.split("?", 1)[0]
+        if path in PUBLIC:
+            name, ctype = PUBLIC[path]
+            with open(os.path.join(ROOT, name), "rb") as f:
+                return self._send(200, f.read(), ctype)
         if not self._authorized():
             return
-        path = self.path.split("?", 1)[0]
         if path in ("/", "/index.html"):
             with open(os.path.join(ROOT, "index.html"), "rb") as f:
                 self._send(200, f.read(), "text/html; charset=utf-8")

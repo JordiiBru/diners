@@ -1,7 +1,8 @@
 FROM python:3.15.2-alpine3.24
 
 # Només biblioteca estàndard: no cal instal·lar res
-COPY server.py index.html /app/
+COPY server.py index.html manifest.webmanifest /app/
+COPY icons /app/icons
 
 # La versió la passa l'Action (--build-arg VERSION=0.5.4); en local queda "dev"
 ARG VERSION=dev
