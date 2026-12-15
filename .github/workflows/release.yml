@@ -33,4 +33,5 @@ jobs:
           context: .
           platforms: linux/amd64
           push: true
-          tags: ghcr.io/gerardag/diners:${{ steps.v.outputs.versio }}
+          # Fork: publish under the fork owner (ghcr needs lowercase).
+          tags: ghcr.io/jordiibru/diners:${{ steps.v.outputs.versio }}
