@@ -38,6 +38,13 @@ h1{font-size:clamp(26px,3.6vw,32px)}h2{font-size:22px;font-weight:650;letter-spa
 .lead{color:var(--mut);margin:6px 0 0}
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .status{font-size:13px;color:var(--mut)}
+/* New version notice (top) and version line (bottom) */
+.upd{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0 0 22px;padding:10px 14px;border:1px solid var(--acc);border-radius:12px;background:color-mix(in srgb,var(--acc) 8%,var(--bg));font-size:14px}
+.upd .t{flex:1 1 260px}
+.upd a{color:var(--acc);font-weight:600;white-space:nowrap}
+.upd button{min-height:32px;padding:2px 10px;font-size:13px;background:none}
+.foot{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+.foot a{color:inherit}
 .note{display:inline-block;margin-top:10px;font-size:13px;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--mut)}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:28px}
 @media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -277,6 +284,7 @@ section{scroll-margin-top:64px}section.first{margin-top:8px}
 </head>
 <body>
 <div class="band">
+ <div class="upd" id="upd" role="status" hidden></div>
  <div class="top">
   <div id="intro"><h1>Els diners de casa</h1>
   <p class="lead">El sou de cada mes, com es reparteix i quant tens estalviat.</p>
@@ -284,6 +292,7 @@ section{scroll-margin-top:64px}section.first{margin-top:8px}
   <div class="status" id="status">Carregant…</div>
  </div>
  <div id="app"></div>
+ <footer class="foot" id="foot" hidden></footer>
 </div>
 <div id="tip" role="tooltip"></div>
 <dialog class="dlg" id="editDlg" aria-labelledby="editTitle"></dialog>
@@ -988,6 +997,22 @@ S=norm(blank());render();
   S=norm(has?d:blank());render();
   statusEl.textContent=has?'Al dia':'Comença posant el sou, o importa les dades a baix de tot';
  }catch(err){statusEl.textContent="No s'ha pogut connectar amb el servidor";statusEl.classList.add('bad')}
+})();
+
+// Version: the server says which one is running and the latest one on GitHub (it checks every 6 hours).
+// The notice at the top can be hidden; it comes back when there is an even newer version.
+(async()=>{
+ let v;try{const r=await fetch('api/version',{cache:'no-store'});if(!r.ok)return;v=await r.json()}catch(_){return}
+ const foot=document.getElementById('foot'),upd=document.getElementById('upd');
+ const link=(url,txt)=>`<a href="${esc(url)}" target="_blank" rel="noopener">${txt}</a>`;
+ foot.innerHTML=v.current==='dev'?'Versió de desenvolupament'
+  :`Versió ${esc(v.current)}${v.update?` · hi ha la ${esc(v.latest)}`:v.latest?' · al dia':''}`;
+ foot.hidden=false;
+ let hidden='';try{hidden=localStorage.getItem('diners-upd-amagat')||''}catch(_){}
+ if(!v.update||hidden===v.latest)return;
+ upd.innerHTML=`<span class="t">Hi ha una versió nova: <b>${esc(v.latest)}</b> (ara tens la ${esc(v.current)}).</span>${v.url?link(v.url,'Què hi ha de nou ›'):''}<button type="button" id="updHide">Amaga</button>`;
+ upd.hidden=false;
+ document.getElementById('updHide').addEventListener('click',()=>{upd.hidden=true;try{localStorage.setItem('diners-upd-amagat',v.latest)}catch(_){}});
 })();
 }
 </script>

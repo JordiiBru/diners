@@ -1,5 +1,7 @@
-# En pujar una etiqueta v<versió> (per exemple v0.2.0), construeix la imatge
-# i la publica a ghcr.io/gerardag/diners:<versió> (sense la "v").
+# En pujar una etiqueta v<versió> (per exemple v0.5.4), construeix la imatge,
+# la publica a ghcr.io/gerardag/diners:<versió> (sense la "v") i crea la release
+# a GitHub amb els missatges dels commits des de la versió anterior com a notes.
+# La pàgina mira aquesta release per avisar quan hi ha una versió nova.
 name: Publica la imatge
 
 on:
@@ -7,7 +9,7 @@ on:
     tags: ["v*.*.*"]
 
 permissions:
-  contents: read
+  contents: write
   packages: write
 
 jobs:
@@ -15,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: docker/setup-buildx-action@v3
 
@@ -33,4 +37,13 @@ jobs:
           context: .
           platforms: linux/amd64
           push: true
+          build-args: VERSION=${{ steps.v.outputs.versio }}
           tags: ghcr.io/gerardag/diners:${{ steps.v.outputs.versio }}
+
+      - name: Release amb les notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prev=$(git describe --tags --abbrev=0 --match 'v*.*.*' "${GITHUB_REF_NAME}^" 2>/dev/null || true)
+          git log --no-merges --format='- %s' ${prev:+"$prev.."}"$GITHUB_REF_NAME" > notes.md
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag

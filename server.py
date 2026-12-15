@@ -8,7 +8,12 @@ import base64
 import hmac
 import json
 import os
+import re
 import tempfile
+import threading
+import time
+import urllib.error
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -18,9 +23,73 @@ USER = os.environ.get("APP_USER", "").encode()
 PASSWORD = os.environ.get("APP_PASSWORD", "").encode()
 PORT = int(os.environ.get("PORT", "8080"))
 MAX_BODY = 512 * 1024
+# Versió d'aquesta imatge (la posa l'Action en construir-la) i d'on mirar si n'hi ha una de nova
+VERSION = os.environ.get("APP_VERSION", "dev")
+UPDATE_REPO = os.environ.get("UPDATE_REPO", "gerardag/diners")
+UPDATE_CHECK = os.environ.get("UPDATE_CHECK", "1") != "0"
 
 if not USER or not PASSWORD:
     raise SystemExit("Cal definir APP_USER i APP_PASSWORD")
+
+
+def semver(s):
+    m = re.fullmatch(r"v?(\d+)\.(\d+)\.(\d+)", s or "")
+    return tuple(int(x) for x in m.groups()) if m else None
+
+
+def github(path):
+    req = urllib.request.Request(
+        f"https://api.github.com/repos/{UPDATE_REPO}/{path}",
+        headers={"Accept": "application/vnd.github+json", "User-Agent": "diners-update-check"},
+    )
+    with urllib.request.urlopen(req, timeout=5) as r:
+        return json.load(r)
+
+
+_latest = {"at": 0.0, "data": None}
+_latest_lock = threading.Lock()
+
+
+def latest_version():
+    """L'última versió publicada a GitHub: {"version", "url"} o None.
+
+    Es mira com a molt cada 6 hores (30 minuts si l'últim cop va fallar).
+    Primer la release més nova; si encara no n'hi ha cap, l'etiqueta més alta.
+    """
+    with _latest_lock:
+        wait = 6 * 3600 if _latest["data"] else 1800
+        if time.time() - _latest["at"] < wait:
+            return _latest["data"]
+        _latest["at"] = time.time()
+    data = None
+    try:
+        try:
+            r = github("releases/latest")
+            if semver(r.get("tag_name")):
+                data = {"version": r["tag_name"].lstrip("v"), "url": r["html_url"]}
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+        if data is None:
+            tags = [t["name"] for t in github("tags?per_page=100") if semver(t.get("name"))]
+            if tags:
+                tag = max(tags, key=semver)
+                data = {"version": tag.lstrip("v"), "url": f"https://github.com/{UPDATE_REPO}/releases/tag/{tag}"}
+    except Exception:
+        data = None
+    with _latest_lock:
+        _latest["data"] = data
+    return data
+
+
+def version_info():
+    info = {"current": VERSION, "latest": None, "url": None, "update": False}
+    if UPDATE_CHECK and semver(VERSION):
+        latest = latest_version()
+        if latest:
+            info.update(latest=latest["version"], url=latest["url"],
+                        update=semver(latest["version"]) > semver(VERSION))
+    return info
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -62,6 +131,8 @@ class Handler(BaseHTTPRequestHandler):
         if path in ("/", "/index.html"):
             with open(os.path.join(ROOT, "index.html"), "rb") as f:
                 self._send(200, f.read(), "text/html; charset=utf-8")
+        elif path == "/api/version":
+            self._send(200, json.dumps(version_info()).encode(), "application/json")
         elif path == "/api/state":
             try:
                 with open(STATE, "rb") as f:

@@ -37,6 +37,12 @@ I obrir `http://localhost:8080`. Les dades es desen al volum `dades`. Per canvia
 | `APP_USER`, `APP_PASSWORD` | (cal posar-les) | Usuari i contrasenya de la pàgina |
 | `DATA_DIR` | `/data` | On es desa `state.json` |
 | `PORT` | `8080` | Port on escolta |
+| `UPDATE_CHECK` | `1` | Amb `0`, no mira mai si hi ha una versió nova |
+| `UPDATE_REPO` | `gerardag/diners` | Repositori de GitHub on mira les versions noves |
+
+## Avís de versió nova
+
+La imatge porta la seva versió (`APP_VERSION`, la posa l'Action en construir-la). El servidor mira a GitHub, com a molt cada 6 hores, quina és l'última release, i la pàgina mostra la versió a baix de tot i un avís a dalt quan n'hi ha una de més nova, amb l'enllaç a les notes. L'avís es pot amagar fins que surti la següent. En local (versió `dev`) no mira res.
 
 ## Treure una versió
 
@@ -45,7 +51,7 @@ I obrir `http://localhost:8080`. Les dades es desen al volum `dades`. Per canvia
    ```console
    $ git tag v0.2.0 && git push origin v0.2.0
    ```
-3. La GitHub Action [`release.yml`](.github/workflows/release.yml) construeix la imatge i la publica a `ghcr.io/gerardag/diners:0.2.0`.
+3. La GitHub Action [`release.yml`](.github/workflows/release.yml) construeix la imatge, la publica a `ghcr.io/gerardag/diners:0.2.0` i crea la release a GitHub amb els missatges dels commits des de la versió anterior com a notes.
 
 ## On corre
 
