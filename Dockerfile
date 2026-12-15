@@ -8,7 +8,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     DATA_DIR=/data \
     PORT=8080
 
-# Al clúster corre com a uid 1000 (propietari de la carpeta de dades)
+# Corre com a uid 1000. La carpeta de dades ja hi pertany, perquè un volum
+# nou (per exemple el de compose.yaml) s'hi pugui escriure sense tocar permisos.
+RUN mkdir -p /data && chown 1000:1000 /data
 USER 1000:1000
 EXPOSE 8080
 CMD ["python", "/app/server.py"]

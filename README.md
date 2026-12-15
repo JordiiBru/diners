@@ -13,6 +13,23 @@ $ APP_USER=prova APP_PASSWORD=prova DATA_DIR=./dades PORT=18080 python3 server.p
 
 I obrir `http://localhost:18080` (usuari `prova`, contrasenya `prova`). La carpeta `dades/` no entra al repositori.
 
+## Usuari i contrasenya
+
+No es creen des de la pàgina: el servidor els llegeix de les variables `APP_USER` i `APP_PASSWORD` quan arrenca (si en falta alguna, no arrenca). Per canviar-los, canvia les variables i reinicia el servidor.
+
+- Hi ha un sol usuari: qui hi entri veu i edita les mateixes dades.
+- No escriguis la contrasenya en un fitxer que pugi al repositori: passa-la amb un fitxer `.env` (com a sota), un Secret de Kubernetes o similar.
+- La contrasenya viatja en cada petició (HTTP Basic Auth): si la pàgina és accessible fora de casa, posa-la darrere d'HTTPS.
+
+## Amb Docker Compose
+
+```console
+$ cp .env.example .env      # i posa-hi l'usuari i la contrasenya
+$ docker compose up -d
+```
+
+I obrir `http://localhost:8080`. Les dades es desen al volum `dades`. Per canviar l'usuari o la contrasenya: edita `.env` i fes `docker compose up -d` un altre cop.
+
 ## Variables
 
 | Variable | Per defecte | Què és |

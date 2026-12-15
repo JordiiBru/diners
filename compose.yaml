@@ -1,0 +1,16 @@
+# Engegar-la amb Docker Compose:
+#   cp .env.example .env    (i posa-hi l'usuari i la contrasenya)
+#   docker compose up -d
+# Després, obre http://localhost:8080
+services:
+  diners:
+    build: .
+    env_file: .env
+    ports:
+      - "8080:8080"
+    volumes:
+      - dades:/data
+    restart: unless-stopped
+
+volumes:
+  dades:
